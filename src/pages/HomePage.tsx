@@ -192,10 +192,10 @@ const CategorySection: React.FC<{
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {isLoading
-            ? Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="w-60 sm:w-64 shrink-0 snap-start">
+            ? Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="w-60 sm:w-64 xl:w-72 3xl:w-80 shrink-0 snap-start">
                   <div className="card overflow-hidden">
-                    <Skeleton className="h-40 rounded-t-2xl rounded-b-none" />
+                    <Skeleton className="h-40 sm:h-44 3xl:h-48 rounded-t-2xl rounded-b-none" />
                     <div className="p-3 space-y-2">
                       <Skeleton className="h-4 w-full" />
                       <Skeleton className="h-4 w-2/3" />
@@ -205,7 +205,7 @@ const CategorySection: React.FC<{
                 </div>
               ))
             : listings.map(listing => (
-                <div key={listing.id} className="w-60 sm:w-64 shrink-0 snap-start">
+                <div key={listing.id} className="w-60 sm:w-64 xl:w-72 3xl:w-80 shrink-0 snap-start">
                   <ListingCard listing={listing} />
                 </div>
               ))}
@@ -311,9 +311,9 @@ const HomePage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50/50 dark:bg-slate-950 transition-colors duration-200">
+    <div className="min-h-screen w-full overflow-x-clip bg-slate-50/50 dark:bg-slate-950 transition-colors duration-200">
       {/* ── 1. LUXURIOUS HERO SECTION WITH THEME-ADAPTIVE GIF BACKGROUND ── */}
-      <section className="relative min-h-[580px] sm:min-h-[640px] lg:min-h-[700px] py-16 sm:py-24 flex items-center justify-center overflow-hidden bg-slate-950 text-white">
+      <section className="relative min-h-[500px] sm:min-h-[560px] lg:min-h-[72vh] py-12 sm:py-16 lg:py-20 3xl:py-24 flex items-center justify-center overflow-hidden bg-slate-950 text-white">
         {/* Theme-Adaptive Background GIF */}
         <div className="absolute inset-0 w-full h-full overflow-hidden select-none pointer-events-none">
           <img
@@ -329,12 +329,12 @@ const HomePage: React.FC = () => {
         </div>
 
         {/* Hero Content Container */}
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 w-full z-10">
+        <div className="relative container-fluid z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="max-w-4xl mx-auto text-center space-y-5 sm:space-y-6"
+            className="max-w-4xl 3xl:max-w-5xl 4xl:max-w-6xl mx-auto text-center space-y-4 sm:space-y-6 3xl:space-y-7"
           >
             {/* Top Verified Badge */}
             <motion.div
@@ -349,7 +349,7 @@ const HomePage: React.FC = () => {
             </motion.div>
 
             {/* Headline with High-Contrast Text Shadows */}
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white mb-3 sm:mb-4 leading-tight sm:leading-none drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl 3xl:text-7xl font-black tracking-tight text-white mb-3 sm:mb-4 leading-tight sm:leading-none drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]">
               Buy, Sell & Discover
               <br />
               <span className="bg-gradient-to-r from-blue-300 via-indigo-200 to-amber-300 bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
@@ -358,14 +358,14 @@ const HomePage: React.FC = () => {
             </h1>
 
             {/* Subtitle */}
-            <p className="text-slate-100 text-sm sm:text-base lg:text-lg mb-6 max-w-2xl mx-auto font-medium leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+            <p className="text-slate-100 text-sm sm:text-base lg:text-lg 3xl:text-xl mb-6 max-w-2xl 3xl:max-w-3xl mx-auto font-medium leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
               Connect directly with verified sellers in your city. Direct WhatsApp chat, verified listings, and 0% commission.
             </p>
 
             {/* Glassmorphic Unified Horizontal Search Bar */}
             <form
               onSubmit={handleSearch}
-              className="p-2 sm:p-2.5 bg-white/95 dark:bg-slate-900/90 backdrop-blur-2xl border border-white/40 dark:border-slate-700/80 rounded-3xl shadow-2xl shadow-slate-950/50 max-w-3xl mx-auto flex flex-col sm:flex-row gap-2 mb-4"
+              className="p-2 sm:p-2.5 bg-white/95 dark:bg-slate-900/90 backdrop-blur-2xl border border-white/40 dark:border-slate-700/80 rounded-3xl shadow-2xl shadow-slate-950/50 max-w-3xl 3xl:max-w-4xl 4xl:max-w-5xl mx-auto flex flex-col sm:flex-row gap-2 mb-4"
             >
               <div className="flex-1 relative flex items-center">
                 <Search size={20} className="absolute left-4 text-slate-400" />
@@ -426,8 +426,8 @@ const HomePage: React.FC = () => {
       </section>
 
       {/* ── 2. TRUST STATS HIGHLIGHT STRIP ── */}
-      <div className="max-w-6xl mx-auto px-4 -mt-8 relative z-10">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xl shadow-slate-200/50 dark:shadow-2xl backdrop-blur-lg">
+      <div className="container-fluid -mt-8 relative z-10">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 lg:gap-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-6 3xl:p-8 shadow-xl shadow-slate-200/50 dark:shadow-2xl backdrop-blur-lg">
           <div className="flex items-center gap-3 p-2">
             <div className="w-11 h-11 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
               <TrendingUp size={22} />
@@ -470,7 +470,7 @@ const HomePage: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="container-fluid py-10 sm:py-12 3xl:py-16">
         {/* ── 3. EXPLORE CATEGORIES (LIGHT & DARK ADAPTIVE CARDS) ── */}
         <section className="mb-14">
           <div className="flex items-end justify-between mb-6">
@@ -490,9 +490,9 @@ const HomePage: React.FC = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 3xl:grid-cols-8 4xl:grid-cols-9 gap-3 sm:gap-4 3xl:gap-5">
             {loadingCategories
-              ? Array.from({ length: 7 }).map((_, i) => (
+              ? Array.from({ length: 8 }).map((_, i) => (
                   <div key={i} className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center">
                     <Skeleton className="w-12 h-12 rounded-2xl mb-3" />
                     <Skeleton className="h-4 w-20 mb-1" />
@@ -571,11 +571,11 @@ const HomePage: React.FC = () => {
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 lg:gap-5 3xl:gap-6">
               {loadingFeatured
                 ? Array.from({ length: 6 }).map((_, i) => (
                     <div key={i} className="card overflow-hidden">
-                      <Skeleton className="h-40 rounded-t-2xl rounded-b-none" />
+                      <Skeleton className="h-40 sm:h-44 3xl:h-48 rounded-t-2xl rounded-b-none" />
                       <div className="p-3 space-y-2">
                         <Skeleton className="h-4 w-full" />
                         <Skeleton className="h-4 w-2/3" />
@@ -603,10 +603,10 @@ const HomePage: React.FC = () => {
                     <Skeleton className="h-4 w-16" />
                   </div>
                   <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-none">
-                    {Array.from({ length: 4 }).map((_, j) => (
-                      <div key={j} className="w-64 shrink-0">
+                    {Array.from({ length: 6 }).map((_, j) => (
+                      <div key={j} className="w-60 sm:w-64 xl:w-72 3xl:w-80 shrink-0">
                         <div className="card overflow-hidden">
-                          <Skeleton className="h-40 rounded-t-2xl rounded-b-none" />
+                          <Skeleton className="h-40 sm:h-44 3xl:h-48 rounded-t-2xl rounded-b-none" />
                           <div className="p-3 space-y-2">
                             <Skeleton className="h-4 w-full" />
                             <Skeleton className="h-4 w-2/3" />
@@ -629,17 +629,17 @@ const HomePage: React.FC = () => {
         </div>
 
         {/* ── 6. WHY CHOOSE ALL IN ONE FEATURE HIGHLIGHTS ── */}
-        <section className="my-16 p-8 sm:p-12 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl shadow-slate-200/40 dark:shadow-none relative overflow-hidden">
-          <div className="text-center max-w-2xl mx-auto mb-10">
+        <section className="my-16 p-8 sm:p-12 3xl:p-16 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl shadow-slate-200/40 dark:shadow-none relative overflow-hidden">
+          <div className="text-center max-w-2xl 3xl:max-w-3xl mx-auto mb-10">
             <span className="text-xs font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400">
               Why All In One Marketplace
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight mt-1">
+            <h2 className="text-2xl sm:text-3xl 3xl:text-4xl font-black text-slate-900 dark:text-slate-100 tracking-tight mt-1">
               Built for Fast, Secure Local Trading
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 3xl:gap-8">
             <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50">
               <div className="w-12 h-12 rounded-2xl bg-blue-500 text-white flex items-center justify-center mb-4 shadow-lg shadow-blue-500/20">
                 <Shield size={24} />
@@ -673,9 +673,9 @@ const HomePage: React.FC = () => {
         </section>
 
         {/* ── 7. POST AD PROMO HERO BANNER (CTA) ── */}
-        <section className="relative rounded-3xl bg-gradient-to-r from-primary-600 via-indigo-600 to-purple-700 text-white p-8 sm:p-12 overflow-hidden shadow-2xl">
+        <section className="relative rounded-3xl bg-gradient-to-r from-primary-600 via-indigo-600 to-purple-700 text-white p-8 sm:p-12 3xl:p-16 overflow-hidden shadow-2xl">
           <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="relative max-w-2xl">
+          <div className="relative max-w-2xl 3xl:max-w-3xl">
             <span className="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider mb-3">
               100% Free Forever
             </span>

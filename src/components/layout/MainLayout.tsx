@@ -11,7 +11,7 @@ const MainLayout: React.FC = () => {
                      !location.pathname.startsWith('/superadmin');
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen w-full overflow-x-clip flex flex-col">
       <Header />
       <main className="flex-1">
         <Outlet />

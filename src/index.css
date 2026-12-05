@@ -20,11 +20,30 @@
   body {
     @apply bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 transition-colors duration-200;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
   }
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+  @media (min-width: 2400px) {
+    html { font-size: 18px; }
+  }
+  @media (min-width: 3200px) {
+    html { font-size: 21px; }
+  }
+  @media (min-width: 3800px) {
+    html { font-size: 24px; }
+  }
+  @media (min-width: 5120px) {
+    html { font-size: 30px; }
+  }
 }
 
 @layer components {
+  .container-fluid {
+    @apply w-full max-w-full xl:max-w-[96vw] 3xl:max-w-[94vw] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-14 3xl:px-16;
+  }
   .glass {
     @apply bg-white/70 dark:bg-slate-800/70 backdrop-blur-md border border-white/20 dark:border-slate-700/50;
   }

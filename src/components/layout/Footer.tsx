@@ -8,7 +8,7 @@ const Footer: React.FC = () => {
 
   return (
     <footer className="bg-slate-900 dark:bg-slate-950 text-slate-300 mt-auto border-t border-slate-800/80">
-      <div className="max-w-7xl mx-auto px-4 py-12">
+      <div className="container-fluid py-12 3xl:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand */}
           <div>

@@ -267,7 +267,7 @@ const ListingCard: React.FC<ListingCardProps> = ({
     >
       <Link to={`/listings/${listing.id}`}>
         {/* Image */}
-        <div className="relative h-44 overflow-hidden bg-slate-100 dark:bg-slate-700">
+        <div className="relative h-44 sm:h-48 3xl:h-52 overflow-hidden bg-slate-100 dark:bg-slate-700">
           {primaryImage ? (
             <img
               src={primaryImage}

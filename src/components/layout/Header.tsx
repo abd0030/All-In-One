@@ -116,7 +116,7 @@ const Header: React.FC = () => {
   return (
     <>
       <header className="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-slate-200/75 dark:border-slate-800/75 shadow-sm transition-colors duration-200">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="w-full max-w-full xl:max-w-[96vw] 3xl:max-w-[94vw] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-14 3xl:px-16">
           <div className="flex items-center justify-between h-16 sm:h-18 gap-3 sm:gap-4">
             
             {/* ── 1. LOGO & BRAND ── */}
@@ -161,7 +161,7 @@ const Header: React.FC = () => {
 
             {/* ── 2. DESKTOP SEARCH BAR ── */}
             {!isManagementRole && (
-              <form onSubmit={handleSearch} className="flex-1 max-w-lg hidden md:block mx-2">
+              <form onSubmit={handleSearch} className="flex-1 max-w-lg xl:max-w-xl 2xl:max-w-2xl 3xl:max-w-3xl hidden md:block mx-2">
                 <div className="relative group">
                   <Search
                     size={16}
