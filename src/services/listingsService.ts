@@ -15,6 +15,57 @@ const getDescendantIds = (allCats: { id: string; parent_id: string | null }[], p
   return ids;
 };
 
+let cachedCategoryIds: Set<string> | null = null;
+let cachedCategoryIdsAt = 0;
+
+/**
+ * Fetches live category IDs from Supabase so create/update never sends a
+ * non-existent virtual ID into a foreign-key constrained column.
+ */
+const getValidDbCategoryIds = async (): Promise<Set<string>> => {
+  const now = Date.now();
+  if (cachedCategoryIds && now - cachedCategoryIdsAt < 60_000) {
+    return cachedCategoryIds;
+  }
+  const { data } = await supabase.from('categories').select('id');
+  if (data && data.length > 0) {
+    cachedCategoryIds = new Set(data.map((c: { id: string }) => c.id));
+    cachedCategoryIdsAt = now;
+    return cachedCategoryIds;
+  }
+  return cachedCategoryIds || new Set<string>();
+};
+
+const resolveForeignKeyCategories = async (
+  rawCat?: string | null,
+  rawSub?: string | null,
+  rawSubSub?: string | null
+): Promise<{ categoryId: string; subcategoryId: string | null; subSubcategoryId: string | null }> => {
+  const validIds = await getValidDbCategoryIds();
+
+  let dbCatId = cleanUuid(rawCat) || cleanUuid(rawSub) || cleanUuid(rawSubSub) || 'c1000000-0000-0000-0000-000000000011';
+  if (validIds.size > 0 && !validIds.has(dbCatId)) {
+    const fallback = ['c1000000-0000-0000-0000-000000000011', 'c1000000-0000-0000-0000-000000000002'].find(id => validIds.has(id));
+    dbCatId = fallback || Array.from(validIds)[0];
+  }
+
+  const candidateSub = cleanUuid(rawSub);
+  const dbSubId = candidateSub && candidateSub !== dbCatId && (validIds.size === 0 || validIds.has(candidateSub))
+    ? candidateSub
+    : null;
+
+  const candidateSubSub = cleanUuid(rawSubSub);
+  const dbSubSubId = candidateSubSub && candidateSubSub !== dbCatId && candidateSubSub !== dbSubId && (validIds.size === 0 || validIds.has(candidateSubSub))
+    ? candidateSubSub
+    : null;
+
+  return {
+    categoryId: dbCatId,
+    subcategoryId: dbSubId,
+    subSubcategoryId: dbSubSubId,
+  };
+};
+
 export const listingsService = {
   async getListings(
     filters: SearchFilters = {},
@@ -591,9 +642,7 @@ export const listingsService = {
     const rawSub = listing.subcategory_id;
     const rawSubSub = listing.sub_subcategory_id;
 
-    const dbCatId = cleanUuid(rawCat) || cleanUuid(rawSub) || cleanUuid(rawSubSub) || 'c1000000-0000-0000-0000-000000000011';
-    const dbSubId = cleanUuid(rawSub);
-    const dbSubSubId = cleanUuid(rawSubSub);
+    const { categoryId, subcategoryId, subSubcategoryId } = await resolveForeignKeyCategories(rawCat, rawSub, rawSubSub);
 
     const attributes = {
       virtual_subcategory_id: rawSub,
@@ -603,9 +652,9 @@ export const listingsService = {
 
     const payload = {
       ...listing,
-      category_id: dbCatId,
-      subcategory_id: dbSubId !== dbCatId ? dbSubId : undefined,
-      sub_subcategory_id: dbSubSubId !== dbCatId ? dbSubSubId : undefined,
+      category_id: categoryId,
+      subcategory_id: subcategoryId,
+      sub_subcategory_id: subSubcategoryId,
       attributes,
     };
     const { data, error } = await supabase
@@ -622,9 +671,10 @@ export const listingsService = {
     const rawSub = updates.subcategory_id;
     const rawSubSub = updates.sub_subcategory_id;
 
-    const dbCatId = rawCat ? (cleanUuid(rawCat) || cleanUuid(rawSub) || cleanUuid(rawSubSub) || 'c1000000-0000-0000-0000-000000000011') : undefined;
-    const dbSubId = rawSub ? cleanUuid(rawSub) : undefined;
-    const dbSubSubId = rawSubSub ? cleanUuid(rawSubSub) : undefined;
+    const shouldResolveCategories = rawCat !== undefined || rawSub !== undefined || rawSubSub !== undefined;
+    const resolved = shouldResolveCategories
+      ? await resolveForeignKeyCategories(rawCat, rawSub, rawSubSub)
+      : null;
 
     const attributes = updates.attributes ? {
       ...(rawSub ? { virtual_subcategory_id: rawSub } : {}),
@@ -634,9 +684,11 @@ export const listingsService = {
 
     const payload = {
       ...updates,
-      ...(dbCatId ? { category_id: dbCatId } : {}),
-      subcategory_id: dbSubId !== dbCatId ? dbSubId : undefined,
-      sub_subcategory_id: dbSubSubId !== dbCatId ? dbSubSubId : undefined,
+      ...(resolved ? {
+        category_id: resolved.categoryId,
+        subcategory_id: resolved.subcategoryId,
+        sub_subcategory_id: resolved.subSubcategoryId,
+      } : {}),
       ...(attributes ? { attributes } : {}),
       updated_at: new Date().toISOString()
     };

@@ -2637,9 +2637,21 @@ const ListingForm: React.FC<ListingFormProps> = ({ listing, onSuccess }) => {
     categoriesService.getCategories()
       .then(data => {
         setAllCategories(data as unknown as Category[]);
-        // If editing, resolve main/sub/sub-sub categories
+        // If editing, resolve main/sub/sub-sub categories from deepest selected ID first
         if (listing) {
-          const currentCat = data.find(c => c.id === listing.category_id);
+          const findCat = (targetId?: string | null) => {
+            if (!targetId) return undefined;
+            return data.find(c => c.id === targetId) || data.find(c => c.id === cleanUuid(targetId));
+          };
+
+          const deepestId =
+            (listing as any).sub_subcategory_id ||
+            listing.attributes?.virtual_sub_subcategory_id ||
+            listing.subcategory_id ||
+            listing.attributes?.virtual_subcategory_id ||
+            listing.category_id;
+
+          const currentCat = findCat(deepestId) || findCat(listing.category_id);
           if (currentCat) {
             if (!currentCat.parent_id) {
               setMainCat(currentCat);

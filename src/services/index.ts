@@ -169,21 +169,32 @@ export const categoriesService = {
 
       // Merge DB records with virtual flat categories (DB records take precedence)
       const mergedMap = new Map<string, Category>();
+      const dbBySlug = new Map<string, (typeof dbCats)[number]>();
 
-      // 1. Put all DB records first
+      // 1. Put all active DB records first and index all DB slugs
       dbCats.forEach(c => {
+        if (c.slug) dbBySlug.set(c.slug, c);
         if (c.is_active !== false) {
           mergedMap.set(c.id, c as unknown as Category);
         }
       });
 
-      // 2. Add missing virtual categories if not overridden or deleted in DB
+      // Build virtual ID -> real DB ID lookup for slug-matched categories
+      const virtualToDbId = new Map<string, string>();
       allVirtualFlat.forEach(vc => {
+        const dbMatch = dbCats.find(c => c.id === vc.id) || (vc.slug ? dbBySlug.get(vc.slug) : undefined);
+        if (dbMatch && dbMatch.id !== vc.id) {
+          virtualToDbId.set(vc.id, dbMatch.id);
+        }
+      });
+
+      // 2. Add missing virtual categories only when not already present in DB by ID or slug
+      allVirtualFlat.forEach(vc => {
+        const dbItem = dbCats.find(c => c.id === vc.id) || (vc.slug ? dbBySlug.get(vc.slug) : undefined);
+        if (dbItem) return; // DB record already exists (active or deactivated) — avoid duplicate/non-DB IDs
         if (!mergedMap.has(vc.id)) {
-          const dbItem = dbCats.find(c => c.id === vc.id || c.slug === vc.slug);
-          if (!dbItem || dbItem.is_active !== false) {
-            mergedMap.set(vc.id, vc);
-          }
+          const mappedParent = vc.parent_id ? (virtualToDbId.get(vc.parent_id) || vc.parent_id) : vc.parent_id;
+          mergedMap.set(vc.id, mappedParent !== vc.parent_id ? { ...vc, parent_id: mappedParent } : vc);
         }
       });
 
