@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { User, UserRole } from '../types';
 import toast from 'react-hot-toast';
 import { usersService } from '../services';
+import { getAuthErrorMessage } from '../utils/helpers';
 
 const ROLE_PRIORITY: UserRole[] = ['super_admin', 'admin', 'moderator', 'seller', 'buyer'];
 
@@ -249,7 +250,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signIn = async (email: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw error;
+    if (error) throw new Error(getAuthErrorMessage(error, 'Invalid email or password'));
 
     // Block login for users who have not verified their email
     if (data.user && !data.user.email_confirmed_at) {
@@ -303,10 +304,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     if (error) {
-      if (error.status === 422 || /already exists|already registered|duplicate key/i.test(error.message || '')) {
-        throw new Error('This email is already registered. Please sign in instead.');
-      }
-      throw error;
+      throw new Error(
+        getAuthErrorMessage(
+          error,
+          'Unable to send verification email right now. Please try again later.'
+        )
+      );
     }
 
     // 4. Supabase GoTrue returns user.identities: [] when the email is already registered in auth.users
@@ -327,7 +330,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
-    if (error) throw error;
+    if (error) {
+      throw new Error(getAuthErrorMessage(error, 'Unable to send password reset email right now. Please try again later.'));
+    }
   };
 
   const updateProfile = async (data: Partial<User>) => {
@@ -387,12 +392,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         emailRedirectTo: window.location.origin
       }
     });
-    if (error) throw error;
+    if (error) {
+      throw new Error(getAuthErrorMessage(error, 'Unable to send verification email right now. Please try again later.'));
+    }
   };
 
   const verifyEmailOtp = async (email: string, token: string, type: 'signup' | 'recovery' | 'email') => {
     const { error } = await supabase.auth.verifyOtp({ email, token, type });
-    if (error) throw error;
+    if (error) {
+      throw new Error(getAuthErrorMessage(error, 'Invalid or expired verification code.'));
+    }
     // onAuthStateChange fires SIGNED_IN automatically after verifyOtp succeeds.
     // It calls fetchOrCreateUser which creates the profile and sets user state.
     // No need to call refreshUser() here — that would race with the state change.

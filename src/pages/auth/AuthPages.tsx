@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 import { Eye, EyeOff, Package, Mail, Lock, User, Phone, CheckCircle, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { Input, Button } from '../../components/ui';
-import { userHasAnyRole } from '../../utils/helpers';
+import { userHasAnyRole, getAuthErrorMessage } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 import { supabase } from '../../lib/supabase';
 
@@ -53,12 +53,6 @@ export const LoginPage: React.FC = () => {
     resolver: zodResolver(loginSchema),
   });
 
-  const getAuthErrorMessage = (err: any) => {
-    if (!err) return 'Authentication failed';
-    if (typeof err === 'string') return err;
-    return err.message || err.error_description || err.details || 'Authentication failed';
-  };
-
   const onSubmit = async (data: LoginData) => {
     try {
       await signIn(data.email, data.password);
@@ -79,8 +73,7 @@ export const LoginPage: React.FC = () => {
       toast.success('Welcome back!');
       await redirectAfterLogin();
     } catch (err: unknown) {
-      const error = err as { message?: string; status?: number; error_description?: string };
-      const message = error.message || error.error_description || 'Invalid email or password';
+      const message = getAuthErrorMessage(err, 'Invalid email or password');
 
       // If unverified — redirect to OTP page and resend code automatically
       if (/verify your email|not confirm/i.test(message)) {
@@ -110,17 +103,17 @@ export const LoginPage: React.FC = () => {
       toast.dismiss(loadingToast);
       toast.success('One-time code sent to your email!');
       navigate('/verify-otp', { state: { email: emailValue, type: 'login' } });
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.dismiss(loadingToast);
-      toast.error(err.message || 'Failed to send OTP code');
+      toast.error(getAuthErrorMessage(err, 'Failed to send OTP code'));
     }
   };
 
   const handleGoogleSignIn = async () => {
     try {
       await signInWithGoogle();
-    } catch (err: any) {
-      toast.error(err.message || 'Google Sign-In failed');
+    } catch (err: unknown) {
+      toast.error(getAuthErrorMessage(err, 'Google Sign-In failed'));
     }
   };
 
@@ -321,13 +314,7 @@ export const RegisterPage: React.FC = () => {
       toast.success('Account created! Please enter the verification code sent to your email.');
       navigate('/verify-otp', { state: { email: data.email, type: 'signup', redirect: redirectParam } });
     } catch (err: unknown) {
-      const error = err as { message?: string };
-      const message = error.message || 'Failed to create account';
-      if (/already registered|already exists|duplicate/i.test(message)) {
-        toast.error('This email is already registered. Please sign in instead.');
-      } else {
-        toast.error(message);
-      }
+      toast.error(getAuthErrorMessage(err, 'Failed to create account. Please try again.'));
     }
   };
 
@@ -495,9 +482,9 @@ export const ForgotPasswordPage: React.FC = () => {
       setSentEmail(data.email);
       setEmailSent(true);
       toast.success('Password reset link sent!');
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.dismiss(loadingToast);
-      toast.error(err?.message || 'Failed to send reset email');
+      toast.error(getAuthErrorMessage(err, 'Failed to send reset email'));
     }
   };
 
@@ -508,9 +495,9 @@ export const ForgotPasswordPage: React.FC = () => {
       await resetPassword(sentEmail);
       toast.dismiss(loadingToast);
       toast.success('Reset link resent successfully!');
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.dismiss(loadingToast);
-      toast.error(err?.message || 'Failed to resend reset link.');
+      toast.error(getAuthErrorMessage(err, 'Failed to resend reset link.'));
     }
   };
 
@@ -629,12 +616,6 @@ export const AdminLoginPage: React.FC = () => {
     return '/admin';
   };
 
-  const getAuthErrorMessage = (err: any) => {
-    if (!err) return 'Authentication failed';
-    if (typeof err === 'string') return err;
-    return err.message || err.error_description || err.details || 'Authentication failed';
-  };
-
   const handleDemoSignIn = async (email: string, password: string, label: string) => {
     setIsDemoLoading(label);
     setValue('email', email);
@@ -660,8 +641,8 @@ export const AdminLoginPage: React.FC = () => {
 
       navigate(redirectTarget, { replace: true });
       return;
-    } catch (err: any) {
-      const errorMessage = getAuthErrorMessage(err);
+    } catch (err: unknown) {
+      const errorMessage = getAuthErrorMessage(err, 'Authentication failed');
       toast.dismiss(loadingToast);
       toast.error(errorMessage);
     } finally {

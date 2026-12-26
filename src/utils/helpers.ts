@@ -425,3 +425,61 @@ export const formatWhatsAppUrl = (phoneOrWhatsapp: string, listingTitle?: string
   return `https://wa.me/${clean}?text=${message}`;
 };
 
+/**
+ * Extracts a clean, user-friendly message from Supabase Auth / API errors,
+ * filtering out empty serialized objects like "{}" or "[object Object]".
+ */
+export const getAuthErrorMessage = (
+  err: unknown,
+  fallback = 'Something went wrong. Please try again.'
+): string => {
+  if (!err) return fallback;
+
+  const isEmptyOrRawObject = (val: string) => {
+    const trimmed = val.trim();
+    return !trimmed || trimmed === '{}' || trimmed === '[]' || trimmed === '[object Object]';
+  };
+
+  let rawMsg = '';
+  let status: number | undefined;
+  let code = '';
+
+  if (typeof err === 'string') {
+    rawMsg = err;
+  } else if (typeof err === 'object') {
+    const e = err as {
+      message?: unknown;
+      error_description?: unknown;
+      msg?: unknown;
+      details?: unknown;
+      status?: number;
+      code?: string;
+    };
+    status = e.status;
+    code = typeof e.code === 'string' ? e.code : '';
+    const candidate = [e.message, e.error_description, e.msg, e.details].find(
+      (v): v is string => typeof v === 'string' && !isEmptyOrRawObject(v)
+    );
+    rawMsg = candidate || '';
+  }
+
+  if (
+    /error sending (confirmation|recovery|magic link|otp)?\s*email/i.test(rawMsg) ||
+    code === 'unexpected_failure' ||
+    (status !== undefined && status >= 500) ||
+    (isEmptyOrRawObject(rawMsg) && status === 500)
+  ) {
+    return 'Unable to send verification email right now. Please try again later.';
+  }
+
+  if (status === 429 || /rate limit|too many requests|email rate limit exceeded/i.test(rawMsg)) {
+    return 'Too many email requests. Please wait a few minutes and try again.';
+  }
+
+  if (status === 422 || /already registered|already exists|duplicate key|user_already_exists/i.test(rawMsg)) {
+    return 'This email is already registered. Please sign in instead.';
+  }
+
+  return isEmptyOrRawObject(rawMsg) ? fallback : rawMsg;
+};
+

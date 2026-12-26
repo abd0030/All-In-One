@@ -6,6 +6,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { Input, Button } from '../../components/ui';
 import toast from 'react-hot-toast';
 import { supabase } from '../../lib/supabase';
+import { getAuthErrorMessage } from '../../utils/helpers';
 
 export const VerifyOtpPage: React.FC = () => {
   const { verifyEmailOtp, signInWithOtp, user } = useAuth();
@@ -119,7 +120,7 @@ export const VerifyOtpPage: React.FC = () => {
       setResendCooldown(60);
       setOtp('');
     } catch (err: any) {
-      toast.error(err.message || 'Failed to resend code. Please try again.');
+      toast.error(getAuthErrorMessage(err, 'Failed to resend code. Please try again.'));
     } finally {
       setResending(false);
     }
